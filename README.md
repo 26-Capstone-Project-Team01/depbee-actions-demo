@@ -21,7 +21,7 @@ npm 의존성 변경을 GitHub Actions에서 검사하는 흐름을 보여 주�
 
 ## 제품 검사
 
-`main` 대상 PR마다 `depbee.yml`의 `depbee scan (제품 실제 검사)` job이 depbee Action을 실행합니다. Action은 PR의 기준 커밋과 PR의 `package-lock.json`을 비교해 바뀐 항목을 찾고, 그 버전의 tarball을 npm registry에서 받아 읽기만 합니다. lockfile을 바꾸지 않은 PR에서는 바뀐 의존성 0개로 통과하며, 이전 고정 커밋 `759cc68`로 실행한 [이 실행](https://github.com/26-Capstone-Project-Team01/depbee-actions-demo/actions/runs/45290763429)이 그 예입니다.
+`main` 대상 PR마다 `depbee.yml`의 `depbee scan (제품 실제 검사)` job이 depbee Action을 실행합니다. Action은 PR의 기준 커밋과 PR의 `package-lock.json`을 비교해 바뀐 항목을 찾고, 기지 악성 색인을 대조합니다. 코드 분석에 필요한 registry 출처와 integrity가 있는 항목은 tarball을 받아 읽습니다. lockfile을 바꾸지 않은 PR에서는 바뀐 의존성 0개로 통과하며, 이전 고정 커밋 `759cc68`로 실행한 [이 실행](https://github.com/26-Capstone-Project-Team01/depbee-actions-demo/actions/runs/45290763429)이 그 예입니다.
 
 job의 단계는 아래 둘뿐입니다. Release, 저장소 변수, secret은 필요 없고 workflow 권한은 `contents: read`입니다. 다른 저장소에서 쓸 때도 `pull_request` 이벤트로 실행하는 job에 이 두 단계를 넣습니다.
 
@@ -30,19 +30,19 @@ job의 단계는 아래 둘뿐입니다. Release, 저장소 변수, secret은 �
   with:
     fetch-depth: 0
     persist-credentials: false
-- uses: 26-Capstone-Project-Team01/depbee@0a68fed3701743d6e68b0c61a3ca208e7dc3f646
+- uses: 26-Capstone-Project-Team01/depbee@e32667bf988765a8547576616d39a9723b533187
   with:
     max-changes: '1'
 ```
 
-- 모델과 기지 악성 색인은 고정한 커밋의 depbee 설치본에 들어 있고, 같은 커밋의 depbee CLI가 기본으로 쓰는 것과 같습니다. 이 커밋의 모델 ID는 `D04-E00`이고 기지 악성 색인의 기준 시점은 `2026-10-06T14:00:47Z`입니다. 이 저장소에는 모델과 색인을 두지 않습니다.
+- 모델과 기지 악성 색인은 고정한 커밋의 depbee 설치본에 들어 있고, 같은 커밋의 depbee CLI가 기본으로 쓰는 것과 같습니다. 이 커밋의 모델 ID는 `D08-G2g-B27-R0-T05-S20261109`이고 기지 악성 색인의 기준 시점은 `2026-10-06T14:00:47Z`입니다. 이 저장소에는 모델과 색인을 두지 않습니다.
 - 실행에 쓰인 값은 그 실행의 결과에 나옵니다. job summary에는 `모델 ID`와 `기지 악성 색인 기준 시점`으로, artifact `depbee-report`의 `report.json`에는 `model_id`와 `detectors.known_malicious.list_as_of`로 적힙니다.
 - 색인은 기준 시점까지의 기록만 담습니다. 그 뒤에 알려진 악성 버전은 일치로 나오지 않습니다.
 - `fetch-depth: 0`은 PR의 기준 커밋에 있는 lockfile과 비교하기 위한 설정입니다.
 - Action은 기준 커밋을 `pull_request` 이벤트에서 받습니다. 다른 이벤트에는 기준 커밋이 없어 Action이 입력 오류로 실패하므로 이 workflow에는 수동 실행이 없습니다. 수동 시연은 `fixture-demo.yml`로 합니다.
 - 저장소 변수와 secret을 쓰지 않으므로 fork나 Dependabot이 연 PR에서도 Action이 받는 입력은 같습니다.
 
-판정 규칙은 고정한 커밋의 depbee [GitHub Action 문서](https://github.com/26-Capstone-Project-Team01/depbee/blob/0a68fed3701743d6e68b0c61a3ca208e7dc3f646/docs/ci-cd.md)를 따릅니다. 기지 악성 일치는 실패입니다. ML 위험 점수 기준 이상과 보류는 경고입니다. 입력 오류, depbee 설치 실패, 설치본에 든 모델·색인의 해시 불일치, 모델 ID나 색인 기준 시점이 없는 보고서는 실패입니다. 장면마다 lockfile 항목 하나만 바뀌므로 `max-changes`를 1로 두었습니다. 항목을 둘 이상 바꾼 PR은 검사 없이 실패합니다.
+판정 규칙은 고정한 커밋의 depbee [GitHub Action 문서](https://github.com/26-Capstone-Project-Team01/depbee/blob/e32667bf988765a8547576616d39a9723b533187/docs/ci-cd.md)를 따릅니다. 기지 악성 일치는 실패입니다. ML 위험 점수 기준 이상과 보류는 경고입니다. 입력 오류, depbee 설치 실패, 설치본에 든 모델·색인의 해시 불일치, 모델 ID나 색인 기준 시점이 없는 보고서는 실패입니다. 장면마다 lockfile 항목 하나만 바뀌므로 `max-changes`를 1로 두었습니다. 항목을 둘 이상 바꾼 PR은 검사 없이 실패합니다.
 
 ### 정상 변경 PR로 확인하기
 
@@ -69,9 +69,9 @@ PR의 Checks에서 `depbee scan (제품 실제 검사)` job을 열어 아래를 
 1. job이 성공이고 주석이 없습니다.
 2. job summary의 `depbee 검사 결과` 표에 `ms` 한 행이 있습니다. 판정은 통과, 설치될 버전은 `2.1.3`, 기지 악성은 미적중, ML 위험 점수는 기준 미만입니다.
 3. 같은 행의 비교 버전은 `2.1.2`입니다. depbee는 lockfile의 이전 버전 `2.1.1`이 아니라 같은 release line의 직전 stable 버전과 비교합니다.
-4. summary의 `depbee Actions 판정` 절에 모델 ID `D04-E00`과 기지 악성 색인 기준 시점 `2026-10-06T14:00:47Z`가 있습니다.
+4. summary의 `depbee Actions 판정` 절에 모델 ID `D08-G2g-B27-R0-T05-S20261109`과 기지 악성 색인 기준 시점 `2026-10-06T14:00:47Z`가 있습니다.
 
-[PR #8](https://github.com/26-Capstone-Project-Team01/depbee-actions-demo/pull/8)은 같은 `ms` 변경을 담은 시연 전용 PR입니다. 그 [제품 검사 실행](https://github.com/26-Capstone-Project-Team01/depbee-actions-demo/actions/runs/45290776914)은 PR #8의 workflow가 고정한 이전 커밋 `759cc68`의 Action으로 주석 없이 성공했고, artifact `depbee-report`의 값이 위 확인 항목과 같습니다. 지금 고정한 `0a68fed`는 `759cc68`과 `action.yml`, 설치본의 모델과 색인, 분석기 고정 커밋이 같습니다. artifact는 보존 기간이 지나면 지워집니다.
+[PR #8](https://github.com/26-Capstone-Project-Team01/depbee-actions-demo/pull/8)은 같은 `ms` 변경을 담은 시연 전용 PR입니다. 그 [제품 검사 실행](https://github.com/26-Capstone-Project-Team01/depbee-actions-demo/actions/runs/45290776914)은 PR #8의 workflow가 고정한 이전 커밋 `759cc68`의 Action으로 주석 없이 성공했습니다. 당시 모델은 `D04-E00`이었고, 지금 고정한 `e32667b`는 `D08-G2g-B27-R0-T05-S20261109`를 사용합니다. artifact는 보존 기간이 지나면 지워집니다.
 
 `scene`을 `hold-warning`이나 `known-match`로 바꾸면 그 장면의 PR이 열립니다. 같은 PR에서 두 검사는 아래처럼 끝납니다.
 
@@ -186,7 +186,7 @@ fixture 게이트는 `resolved`나 `integrity`만 바뀐 항목, 삭제된 항�
 - 모든 Action은 40자 커밋 SHA로 고정했습니다.
 - PR 검사는 `pull_request` 이벤트에서만 실행합니다. `pull_request_target`과 `workflow_run`은 쓰지 않습니다.
 - 제품 검사 job의 단계는 checkout과 depbee Action 둘뿐입니다. 이 저장소의 workflow에는 PR의 코드나 npm을 실행하는 단계가 없고, 모델과 색인을 고르는 입력도 주지 않습니다.
-- depbee Action은 바뀐 버전의 tarball을 npm registry에서 받아 읽기만 합니다. 대상 프로젝트를 설치하거나 빌드하지 않고 npm을 실행하지 않습니다. 분석 캐시를 GitHub Actions 캐시에 저장하지만 캐시는 성능용이며 판정의 근거가 아닙니다.
+- depbee Action은 코드 분석에 필요한 버전의 tarball을 npm registry에서 받아 읽기만 합니다. 대상 프로젝트를 설치하거나 빌드하지 않고 npm을 실행하지 않습니다. 분석 캐시를 GitHub Actions 캐시에 저장하지만 캐시는 성능용이며 판정의 근거가 아닙니다.
 - fixture PR 검사가 실행하는 코드는 기준 브랜치에서 받은 `tools/fixture_gate.py`뿐이고 `python3 -I`로 실행합니다. PR에서는 `package-lock.json` 한 파일만 받아 데이터로 읽습니다. 게이트나 가상 목록을 고친 PR도 병합 전에는 기준 브랜치의 코드와 목록으로 평가됩니다.
 - `pull_request` 이벤트는 PR에 든 workflow 파일을 실행합니다. workflow를 고친 PR은 검사 자체를 바꿀 수 있으므로 `.github/workflows/` 변경은 CODEOWNERS와 브랜치 보호로 리뷰를 거치게 합니다.
 - fixture 게이트는 lockfile에서 온 문자열을 신뢰하지 않습니다. 주석, summary, 보고서에 쓰기 전에 인쇄 가능한 ASCII가 아닌 문자를 `\uXXXX`로 바꾸고 120자로 자른 뒤 workflow 명령과 Markdown 규칙으로 이스케이프합니다.
