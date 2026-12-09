@@ -134,11 +134,11 @@ class WorkflowRules(unittest.TestCase):
                 self.assertRegex(text, upload)
                 self.assertEqual(text.count("uses: actions/upload-artifact@"), 1)
 
-    def test_product_scan_runs_for_pull_requests_into_main_and_for_nothing_else(self):
+    def test_product_scan_runs_for_pull_requests_into_main_or_the_presentation_base(self):
         text = WORKFLOWS[PRODUCT]
         # The Action compares with the base commit of the pull request: no other event has one.
         triggers = text.split("\non:\n")[1].split("\npermissions:")[0]
-        self.assertEqual(triggers.split(), ["pull_request:", "branches:", "[main]"])
+        self.assertEqual(triggers.split(), ["pull_request:", "branches:", "[main,", "demo/final-e32667b-base]"])
         # The scan is the checkout and the Action: no step of this repository runs npm or code.
         self.assertEqual(
             re.findall(r"uses: *(\S+@)", text), ["actions/checkout@", PRODUCT_ACTION]

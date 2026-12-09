@@ -4,7 +4,7 @@ name: depbee scan (제품 연동)
 # depbee Action은 PR의 기준 커밋과 lockfile을 비교하므로 pull_request 이벤트에서만 동작한다.
 on:
   pull_request:
-    branches: [main]
+    branches: [main, demo/final-e32667b-base]
 
 permissions:
   contents: read

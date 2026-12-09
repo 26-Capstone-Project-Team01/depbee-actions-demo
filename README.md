@@ -1,6 +1,6 @@
 # depbee Actions 시연
 
-npm 의존성 변경을 GitHub Actions에서 검사하는 흐름을 보여 주는 소비자 저장소입니다. 기준 프로젝트는 `ms@2.1.1` 하나를 쓰는 `package.json`과 `package-lock.json`입니다. 어떤 workflow도 npm 패키지를 설치하거나 실행하지 않습니다.
+npm 의존성 변경을 GitHub Actions에서 검사하는 흐름을 보여 주는 소비자 저장소입니다. 발표 브랜치 `demo/final-e32667b-base`에서는 `lodash@4.17.20`과 `debug@4.4.1`을 기준으로 PR마다 한 패키지의 변경을 검사합니다. 이 브랜치 대상 PR에는 제품 검사만 실행됩니다. `main`의 기준 프로젝트는 `ms@2.1.1` 하나를 쓰는 `package.json`과 `package-lock.json`입니다. 어떤 workflow도 npm 패키지를 설치하거나 실행하지 않습니다.
 
 ## 제품 검사와 fixture 시연
 
