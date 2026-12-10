@@ -20,6 +20,6 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       # 입력은 장면 정책 max-changes 하나다. 모델과 기지 악성 색인은 이 커밋의 depbee 설치본에 든 것을 쓴다.
-      - uses: 26-Capstone-Project-Team01/depbee@e32667bf988765a8547576616d39a9723b533187
+      - uses: 26-Capstone-Project-Team01/depbee@c4ae6092415b2d0e52be97863e86aebaa75ae9f9
         with:
           max-changes: '1'
